@@ -1,47 +1,323 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lenovo Sales & Inventory Tracker</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Key Part Strategic Dashboard | Lenovo ODM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 1); }
+        .lenovo-red { color: #e31837; }
+        .bg-lenovo-red { background-color: #e31837; }
+        .gradient-bg { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+    </style>
 </head>
-<body>
-<header>
-<h1>Lenovo Sales &amp; Inventory Tracker</h1>
-<p class="subtitle">Demo data only — no real company data, no backend, no external dependencies.</p>
-</header>
+<body class="text-slate-800">
 
-<main>
-<section id="products">
-<h2>Products</h2>
-<div id="product-list" class="card-grid"></div>
-</section>
+    <!-- Sidebar Navigation -->
+    <div class="flex min-h-screen">
+        <aside class="w-64 gradient-bg text-white hidden md:flex flex-col">
+            <div class="p-6">
+                <h1 class="text-xl font-bold tracking-tight">KEY PART <span class="text-red-400">HUB</span></h1>
+                <p class="text-xs text-slate-400 mt-1">Global Supply Chain Intelligence</p>
+            </div>
+            <nav class="flex-1 px-4 space-y-2 mt-4">
+                <a href="#" class="flex items-center p-3 bg-slate-700 rounded-lg text-white font-medium">
+                    <span class="mr-3">📊</span> Executive Overview
+                </a>
+                <a href="#" class="flex items-center p-3 hover:bg-slate-700 rounded-lg text-slate-300 transition">
+                    <span class="mr-3">📅</span> Quarterly Trends
+                </a>
+                <a href="#" class="flex items-center p-3 hover:bg-slate-700 rounded-lg text-slate-300 transition">
+                    <span class="mr-3">⚠️</span> Simulation Center
+                </a>
+                <a href="#" class="flex items-center p-3 hover:bg-slate-700 rounded-lg text-slate-300 transition">
+                    <span class="mr-3">⚙️</span> Part Settings
+                </a>
+            </nav>
+            <div class="p-6 text-xs text-slate-500 border-t border-slate-700">
+                FY27 Strategic Planning Mode
+            </div>
+        </aside>
 
-<section id="order">
-<h2>Place an Order</h2>
-<form id="order-form" novalidate>
-<label>
-<select id="product-select" required>
-<option value="">Select a product</option>
-</select>
-<span class="label">Product</span>
-</label>
-<label>
-<input type="number" id="quantity" min="1" value="1" required>
-<span class="label">Quantity (positive whole number)</span>
-</label>
-<button type="submit" id="place-order">Place Order</button>
-</form>
-<p id="error" class="error" role="alert"></p>
-</section>
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+            <!-- Header -->
+            <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900">Key Part Performance Dashboard</h2>
+                    <p class="text-slate-500">ODM Camera, Display & Memory Strategic Analysis</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs font-semibold text-slate-400 uppercase">System Status</p>
+                        <p class="text-sm font-medium text-green-600">● Real-time Feed Active</p>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name=Global+PM&background=e31837&color=fff" class="w-10 h-10 rounded-full border-2 border-white shadow-sm">
+                </div>
+            </header>
 
-<section id="history">
-<h2>Order History</h2>
-<div id="order-list" class="card-grid"></div>
-</section>
-</main>
+            <!-- Top Row: Key Part Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <!-- Year Selector & Summary -->
+                <div class="md:col-span-1 glass-card p-6 rounded-2xl shadow-sm flex flex-col justify-center">
+                    <label class="text-sm font-semibold text-slate-500 mb-2 block">Select Fiscal Year</label>
+                    <select id="fySelector" class="w-full p-3 bg-slate-100 border border-slate-200 rounded-xl font-semibold focus:ring-2 focus:ring-red-500 outline-none transition" onchange="updateDashboard()">
+                        <option value="FY24">FY24 (Actual)</option>
+                        <option value="FY25">FY25 (Actual)</option>
+                        <option value="FY26">FY26 (Forecast)</option>
+                        <option value="FY27" selected>FY27 (Strategic)</option>
+                    </select>
+                    <div class="mt-6 space-y-4">
+                        <div class="p-3 bg-red-50 rounded-lg border border-red-100">
+                            <p class="text-xs text-red-600 font-bold uppercase">FY27 Alert</p>
+                            <p class="text-sm text-red-800">TBD values detected in Strategic Plan.</p>
+                        </div>
+                    </div>
+                </div>
 
-<script src="app.js"></script>
+                <!-- Donut Chart Area -->
+                <div class="md:col-span-3 glass-card p-6 rounded-2xl shadow-sm flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-64 h-64 relative">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                    <div id="chartLegend" class="flex-1 grid grid-cols-2 gap-4">
+                        <!-- Legends dynamically injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Row: Quarterly Trends & Volume Prediction -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <!-- Quarterly Trend (Combined from Demo 2) -->
+                <div class="lg:col-span-2 glass-card p-6 rounded-2xl shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-slate-800">Quarterly Volume Distribution</h3>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 text-xs bg-slate-100 rounded text-slate-600 font-medium">Volume (M units)</span>
+                        </div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="quarterlyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- SIMULATION & WARNING CENTER (Requirement 2) -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm border-t-4 border-t-red-500">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                        <span class="mr-2">⚡</span> Simulation Center
+                    </h3>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Key Part Selection</label>
+                            <select id="simPart" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm" onchange="simulate()">
+                                <option value="camera">Camera Module</option>
+                                <option value="display">OLED Display</option>
+                                <option value="memory">LPDDR5 Memory</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Supply Risk Modifier (%)</label>
+                            <input type="range" id="simRisk" min="0" max="100" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-600" oninput="simulate()">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>Stable (0%)</span>
+                                <span id="riskVal">0%</span>
+                                <span>Critical (100%)</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Planned Volume Adjustment (M)</label>
+                            <input type="number" id="simAdjust" value="0" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm" oninput="simulate()">
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Predicted Overall Volume</p>
+                            <div id="predictionResult" class="text-3xl font-black text-slate-900 transition-all">
+                                12.4M
+                            </div>
+                            <div id="warningBadge" class="hidden mt-2 px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded inline-block">
+                                ⚠️ VOLUME VARIANCE ALERT
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Detailed Data Grid -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm overflow-hidden">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">Key Part Inventory & Forecast Details</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-100">
+                                <th class="pb-3 font-semibold">Part Name</th>
+                                <th class="pb-3 font-semibold">Category</th>
+                                <th class="pb-3 font-semibold">FY24 Actual</th>
+                                <th class="pb-3 font-semibold">FY25 Actual</th>
+                                <th class="pb-3 font-semibold">FY26 Forecast</th>
+                                <th class="pb-3 font-semibold text-red-500">FY27 Plan</th>
+                                <th class="pb-3 font-semibold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody" class="text-slate-600 divide-y divide-slate-50">
+                            <!-- Data injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- GLOBAL DATA CONFIGURATION ---
+        const DATA_CONFIG = {
+            parts: [
+                { id: 'camera', name: 'Ultra-Wide Camera', cat: 'Camera', fy24: 10.2, fy25: 11.5, fy26: 12.1, fy27: 13.0, baseVol: 13.0 },
+                { id: 'display', name: 'XPS OLED Panel', cat: 'Display', fy24: 8.4, fy25: 9.2, fy26: 10.5, fy27: 11.8, baseVol: 11.8 },
+                { id: 'memory', name: 'LPDDR5x 32GB', cat: 'Memory', fy24: 15.1, fy25: 14.8, fy26: 16.2, fy27: 17.5, baseVol: 17.5 },
+            ],
+            years: {
+                'FY24': { labels: ['Camera', 'Display', 'Memory'], data: [10.2, 8.4, 15.1], colors: ['#3b82f6', '#10b981', '#f59e0b'] },
+                'FY25': { labels: ['Camera', 'Display', 'Memory'], data: [11.5, 9.2, 14.8], colors: ['#3b82f6', '#10b981', '#f59e0b'] },
+                'FY26': { labels: ['Camera', 'Display', 'Memory'], data: [12.1, 10.5, 16.2], colors: ['#3b82f6', '#10b981', '#f59e0b'] },
+                'FY27': { labels: ['Camera', 'Display', 'Memory', 'TBD'], data: [13.0, 11.8, 17.5, 4.2], colors: ['#3b82f6', '#10b981', '#f59e0b', '#cbd5e1'] },
+            },
+            quarterly: {
+                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                datasets: [
+                    { label: 'Camera', data: [3.2, 3.1, 3.4, 3.3], color: '#3b82f6' },
+                    { label: 'Display', data: [2.8, 2.9, 3.1, 2.9], color: '#10b981' },
+                    { label: 'Memory', data: [4.1, 4.3, 4.0, 4.1], color: '#f59e0b' },
+                ]
+            }
+        };
+
+        let overviewChart, quarterlyChart;
+
+        function init() {
+            renderTable();
+            updateDashboard();
+            initQuarterlyChart();
+            simulate();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = DATA_CONFIG.parts.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-4 font-medium text-slate-900">${p.name}</td>
+                    <td class="py-4 text-xs text-slate-400">${p.cat}</td>
+                    <td class="py-4">${p.fy24}M</td>
+                    <td class="py-4">${p.fy25}M</td>
+                    <td class="py-4">${p.fy26}M</td>
+                    <td class="py-4 font-bold text-slate-900">${p.fy27}M</td>
+                    <td class="py-4">
+                        <span class="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded-full">ON TRACK</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDashboard() {
+            const fy = document.getElementById('fySelector').value;
+            const yearData = DATA_CONFIG.years[fy];
+            
+            // Update Donut Chart
+            if (overviewChart) overviewChart.destroy();
+            
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            overviewChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: yearData.labels,
+                    datasets: [{
+                        data: yearData.data,
+                        backgroundColor: yearData.colors,
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    cutout: '75%',
+                    plugins: { legend: { display: false } },
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Update Legend
+            const legendEl = document.getElementById('chartLegend');
+            legendEl.innerHTML = yearData.labels.map((label, i) => `
+                <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-100">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 rounded-full mr-2" style="background-color: ${yearData.colors[i]}"></div>
+                        <span class="text-xs font-medium text-slate-600">${label}</span>
+                    </div>
+                    <span class="text-xs font-bold text-slate-900">${yearData.data[i]}M</span>
+                </div>
+            `).join('');
+        }
+
+        function initQuarterlyChart() {
+            const ctx = document.getElementById('quarterlyChart').getContext('2d');
+            quarterlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: DATA_CONFIG.quarterly.labels,
+                    datasets: DATA_CONFIG.quarterly.datasets.map(ds => ({
+                        label: ds.label,
+                        data: ds.data,
+                        backgroundColor: ds.color,
+                        borderRadius: 4
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function simulate() {
+            const partId = document.getElementById('simPart').value;
+            const risk = document.getElementById('simRisk').value;
+            const adjust = parseFloat(document.getElementById('simAdjust').value) || 0;
+            
+            document.getElementById('riskVal').textContent = risk + '%';
+
+            // Logic: Base Volume - (Base Volume * Risk%) + Adjustment
+            const part = DATA_CONFIG.parts.find(p => p.id === partId);
+            const base = part.baseVol;
+            const predicted = (base * (1 - risk / 100)) + adjust;
+            
+            const resultEl = document.getElementById('predictionResult');
+            const warningEl = document.getElementById('warningBadge');
+            
+            resultEl.textContent = predicted.toFixed(2) + 'M';
+            
+            // Warning Logic
+            if (predicted < base * 0.9) {
+                resultEl.className = 'text-3xl font-black text-red-600 transition-all';
+                warningEl.classList.remove('hidden');
+            } else if (predicted > base * 1.1) {
+                resultEl.className = 'text-3xl font-black text-blue-600 transition-all';
+                warningEl.classList.remove('hidden');
+                warningEl.textContent = '🚀 OVER-CAPACITY ALERT';
+                warningEl.className = 'mt-2 px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded inline-block';
+            } else {
+                resultEl.className = 'text-3xl font-black text-slate-900 transition-all';
+                warningEl.classList.add('hidden');
+            }
+        }
+
+        window.onload = init;
+    </script>
 </body>
 </html>
